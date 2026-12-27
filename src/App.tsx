@@ -13,35 +13,41 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { CartDrawer } from './components/CartDrawer';
+import { VirundhuBillModal } from './components/VirundhuBillModal';
 import { DishDetailsModal } from './components/DishDetailsModal';
 import { StoryModal } from './components/StoryModal';
 import { MenuItem, CartItem } from './types';
-import { ShoppingBag, ArrowRight } from 'lucide-react';
+import { Receipt, ShoppingBag } from 'lucide-react';
 
 export default function App() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isBillOpen, setIsBillOpen] = useState(false);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [deliveryType, setDeliveryType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');
+
   const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
   const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
   const [activeBottomTab, setActiveBottomTab] = useState<'home' | 'menu'>('home');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const handleAddToCart = (item: MenuItem, qty = 1) => {
+  const handleAddToCart = (item: MenuItem) => {
     setCart((prev) => {
       const existing = prev.find((ci) => ci.item.id === item.id);
       if (existing) {
         return prev.map((ci) =>
-          ci.item.id === item.id ? { ...ci, quantity: ci.quantity + qty } : ci
+          ci.item.id === item.id ? { ...ci, quantity: ci.quantity + 1 } : ci
         );
       }
-      return [...prev, { item, quantity: qty }];
+      return [...prev, { item, quantity: 1 }];
     });
-    setToastMessage(`Added ${qty > 1 ? `${qty} × ` : ''}${item.name} to cart`);
+    setToastMessage(`Added ${item.name} to cart`);
   };
 
   useEffect(() => {
     if (!toastMessage) return;
-    const t = setTimeout(() => setToastMessage(null), 2400);
+    const t = setTimeout(() => setToastMessage(null), 2600);
     return () => clearTimeout(t);
   }, [toastMessage]);
 
@@ -120,7 +126,7 @@ export default function App() {
           onAddToCart={handleAddToCart}
           onUpdateQuantity={handleUpdateQuantity}
           onViewDetails={(item) => setSelectedDish(item)}
-          onOpenCart={() => setIsCartOpen(true)}
+          onOpenBill={() => setIsBillOpen(true)}
         />
         <HeritageSection onOpenStoryModal={() => setIsStoryModalOpen(true)} />
         <KitchenProcess onAddToCart={handleAddToCart} />
@@ -133,22 +139,22 @@ export default function App() {
       <Footer onNavigate={handleNavigate} />
 
       {/* Non-blocking Add-to-Cart Toast */}
-      {toastMessage && !isCartOpen && (
+      {toastMessage && !isCartOpen && !isBillOpen && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[90vw] max-w-sm bg-[#10251B]/95 border border-[#D5A64A] text-[#FFF9ED] px-4 py-2.5 rounded-full shadow-2xl flex items-center justify-between gap-3 backdrop-blur-md"
+          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-sm bg-[#10251B]/95 border border-[#D5A64A] text-[#FFF9ED] px-4 py-2.5 rounded-full shadow-2xl flex items-center justify-between gap-3 backdrop-blur-md"
         >
           <span className="flex items-center gap-2 text-xs font-medium truncate">
             <ShoppingBag className="w-4 h-4 text-[#D5A64A] shrink-0" />
             <span className="truncate">{toastMessage}</span>
           </span>
           <button
-            onClick={() => setIsCartOpen(true)}
+            onClick={() => setIsBillOpen(true)}
             className="text-xs font-bold text-[#D5A64A] shrink-0 flex items-center gap-1 cursor-pointer"
           >
-            <span>View Cart</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <Receipt className="w-3.5 h-3.5" />
+            <span>Virundhu Bill</span>
           </button>
         </div>
       )}
@@ -156,7 +162,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Nav Bar */}
       <MobileBottomNav
         cart={cart}
-        activeTab={isCartOpen ? 'cart' : activeBottomTab}
+        activeTab={isCartOpen || isBillOpen ? 'cart' : activeBottomTab}
         onOpenCart={() => setIsCartOpen(true)}
         onNavigate={handleNavigate}
       />
@@ -166,6 +172,28 @@ export default function App() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         cart={cart}
+        customerName={customerName}
+        customerPhone={customerPhone}
+        deliveryType={deliveryType}
+        onCustomerNameChange={setCustomerName}
+        onCustomerPhoneChange={setCustomerPhone}
+        onDeliveryTypeChange={setDeliveryType}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onProceedToBill={() => setIsBillOpen(true)}
+      />
+
+      {/* AFSAR ALI'S — VIRUNDHU BILL Modal */}
+      <VirundhuBillModal
+        isOpen={isBillOpen}
+        onClose={() => setIsBillOpen(false)}
+        cart={cart}
+        customerName={customerName}
+        customerPhone={customerPhone}
+        deliveryType={deliveryType}
+        onCustomerNameChange={setCustomerName}
+        onCustomerPhoneChange={setCustomerPhone}
+        onDeliveryTypeChange={setDeliveryType}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}

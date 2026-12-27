@@ -1,173 +1,79 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { CartItem } from '../types';
-import {
-  X,
-  Trash2,
-  Plus,
-  Minus,
-  ShoppingBag,
-  CheckCircle2,
-  ReceiptText,
-} from 'lucide-react';
-import confetti from 'canvas-confetti';
-import { BUSINESS_INFO, formatINR } from '../data/restaurantData';
+import { X, Trash2, Plus, Minus, Receipt, ShoppingBag } from 'lucide-react';
+import { BUSINESS_INFO } from '../data/restaurantData';
 import { ResponsiveFoodImage } from './HeritageBrand';
-import { VirundhuBill } from './VirundhuBill';
 
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   cart: CartItem[];
+  customerName: string;
+  customerPhone: string;
+  deliveryType: 'delivery' | 'takeaway' | 'dine-in';
+  onCustomerNameChange: (name: string) => void;
+  onCustomerPhoneChange: (phone: string) => void;
+  onDeliveryTypeChange: (type: 'delivery' | 'takeaway' | 'dine-in') => void;
   onUpdateQuantity: (itemId: string, delta: number) => void;
   onRemoveItem: (itemId: string) => void;
-  onClearCart: () => void;
-}
-
-function generateOrderNumber(): string {
-  const now = new Date();
-  const yy = String(now.getFullYear()).slice(-2);
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `AA-${yy}${mm}${dd}-${rand}`;
+  onProceedToBill: () => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   onClose,
   cart,
+  customerName,
+  customerPhone,
+  deliveryType,
+  onCustomerNameChange,
+  onCustomerPhoneChange,
+  onDeliveryTypeChange,
   onUpdateQuantity,
   onRemoveItem,
-  onClearCart,
+  onProceedToBill,
 }) => {
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [deliveryType, setDeliveryType] = useState<'dine-in' | 'takeaway' | 'delivery'>(
-    'delivery'
-  );
-  const [viewMode, setViewMode] = useState<'cart' | 'bill'>('cart');
-  const [formError, setFormError] = useState('');
-  const [orderPlaced, setOrderPlaced] = useState(false);
-
-  const [orderNumber, setOrderNumber] = useState(() => generateOrderNumber());
-  const orderDateStr = useMemo(
-    () =>
-      new Date().toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      }),
-    [orderNumber]
-  );
-
   if (!isOpen) return null;
 
-  const { billing } = BUSINESS_INFO;
+  const { gstEnabled, gstRatePercent, deliveryCharge, currencySymbol } = BUSINESS_INFO.billing;
   const subtotal = cart.reduce((sum, ci) => sum + ci.item.price * ci.quantity, 0);
   const gstAmount =
-    billing.gstEnabled && billing.gstRatePercent > 0
-      ? Number(((subtotal * billing.gstRatePercent) / 100).toFixed(2))
-      : 0;
-  const deliveryFee = deliveryType === 'delivery' ? billing.deliveryCharge : 0;
-  const grandTotal = Number((subtotal + gstAmount + deliveryFee).toFixed(2));
+    gstEnabled && gstRatePercent > 0 ? Math.round((subtotal * gstRatePercent) / 100 * 100) / 100 : 0;
+  const deliveryFee = deliveryType === 'delivery' && cart.length > 0 ? deliveryCharge : 0;
+  const total = subtotal + gstAmount + deliveryFee;
 
-  const handleOpenBillCheckout = (e: React.FormEvent) => {
+  const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
-    setFormError('');
-    setViewMode('bill');
-  };
-
-  const handleConfirmWhatsApp = () => {
-    if (cart.length === 0) return;
-
-    const cleanedPhone = customerPhone.replace(/\D/g, '');
-    if (!customerName.trim()) {
-      setFormError('Please enter your full name on the bill before confirming.');
-      return;
-    }
-    if (cleanedPhone.length < 10) {
-      setFormError('Please enter a valid 10-digit WhatsApp phone number.');
-      return;
-    }
-    setFormError('');
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReduced) {
-      confetti({
-        particleCount: 80,
-        spread: 65,
-        origin: { y: 0.65 },
-      });
-    }
-
-    const itemsList = cart
-      .map(
-        (ci) =>
-          `• ${ci.item.name} x ${ci.quantity} (${formatINR(ci.item.price)}) — ${formatINR(
-            ci.item.price * ci.quantity
-          )}`
-      )
-      .join('\n');
-
-    const message = encodeURIComponent(
-      `*AFSAR ALI'S — VIRUNDHU BILL*\n` +
-        `${BUSINESS_INFO.brandName} (${BUSINESS_INFO.location})\n` +
-        `Order No: ${orderNumber}\n\n` +
-        `*Customer:* ${customerName.trim()}\n` +
-        `*Phone:* ${customerPhone.trim()}\n` +
-        `*Service Type:* ${deliveryType.toUpperCase()}\n\n` +
-        `*Itemized Order:*\n${itemsList}\n\n` +
-        `*Subtotal:* ${formatINR(subtotal, true)}\n` +
-        (gstAmount > 0
-          ? `*GST (${billing.gstRatePercent}%):* ${formatINR(gstAmount, true)}\n`
-          : '') +
-        (deliveryFee > 0 ? `*Delivery Fee:* ${formatINR(deliveryFee, true)}\n` : '') +
-        `*Grand Total:* ${formatINR(grandTotal, true)}\n\n` +
-        `Please confirm my order!`
-    );
-
-    window.open(`https://wa.me/${BUSINESS_INFO.whatsappNumber}?text=${message}`, '_blank');
-    setOrderPlaced(true);
-    setTimeout(() => {
-      setOrderPlaced(false);
-      setViewMode('cart');
-      setOrderNumber(generateOrderNumber());
-      onClearCart();
-      onClose();
-    }, 3200);
+    onClose();
+    onProceedToBill();
   };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Order Cart and Virundhu Bill"
-      className="fixed inset-0 z-55 bg-black/80 backdrop-blur-sm flex justify-end print-bill-root"
+      aria-label="Order Cart"
+      className="fixed inset-0 z-55 bg-black/80 backdrop-blur-sm flex justify-end"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#071710] border-l border-[#D5A64A]/35 h-full flex flex-col shadow-2xl overflow-hidden pb-safe print-bill-root"
+        className="w-full max-w-md bg-[#071710] border-l border-[#D5A64A]/35 h-full flex flex-col shadow-2xl overflow-hidden pb-safe"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drawer Header */}
-        <div className="p-4 sm:p-5 border-b border-[#10251B] flex items-center justify-between bg-[#10251B]/80 no-print">
+        {/* Header */}
+        <div className="p-4 sm:p-5 border-b border-[#10251B] flex items-center justify-between bg-[#10251B]/80">
           <div className="flex items-center gap-2.5">
-            {viewMode === 'bill' ? (
-              <ReceiptText className="w-5 h-5 text-[#D5A64A]" />
-            ) : (
-              <ShoppingBag className="w-5 h-5 text-[#D5A64A]" />
-            )}
+            <ShoppingBag className="w-5 h-5 text-[#D5A64A]" />
             <div>
               <h3 className="font-heading text-lg sm:text-xl font-bold text-[#FFF9ED]">
-                {viewMode === 'bill' ? "Afsar Ali's Virundhu Bill" : 'Your Order Cart'}
+                Your Order Cart
               </h3>
               <span className="text-[11px] text-[#D5A64A] font-sans block">
-                {BUSINESS_INFO.shortName} &bull; {BUSINESS_INFO.location}
+                {BUSINESS_INFO.shortName} • {BUSINESS_INFO.location}
               </span>
             </div>
           </div>
-
           <button
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-[#071710] border border-[#D5A64A]/40 text-[#D5A64A] hover:bg-[#D5A64A] hover:text-[#071710] flex items-center justify-center transition-colors cursor-pointer"
@@ -177,53 +83,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </button>
         </div>
 
-        {/* Mode Switcher when cart has items */}
-        {cart.length > 0 && !orderPlaced && (
-          <div className="px-4 pt-3 pb-2 bg-[#071710] border-b border-[#10251B] grid grid-cols-2 gap-2 no-print">
-            <button
-              type="button"
-              onClick={() => setViewMode('cart')}
-              className={`min-h-[38px] rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                viewMode === 'cart'
-                  ? 'bg-[#D5A64A] text-[#071710] border-[#D5A64A]'
-                  : 'bg-[#10251B] text-[#F4E8D0]/85 border-[#D5A64A]/30'
-              }`}
-            >
-              1. Cart ({cart.reduce((s, c) => s + c.quantity, 0)})
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('bill')}
-              className={`min-h-[38px] rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                viewMode === 'bill'
-                  ? 'bg-[#D5A64A] text-[#071710] border-[#D5A64A]'
-                  : 'bg-[#10251B] text-[#F4E8D0]/85 border-[#D5A64A]/30'
-              }`}
-            >
-              2. Virundhu Bill
-            </button>
-          </div>
-        )}
-
-        {orderPlaced ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <CheckCircle2 className="w-16 h-16 text-emerald-400 mb-4" />
-            <h4 className="font-heading text-2xl font-bold text-emerald-200 mb-2">
-              Virundhu Order Sent!
-            </h4>
-            <p className="text-sm text-emerald-300/85 font-sans leading-relaxed">
-              Order <strong>{orderNumber}</strong> has been prepared for WhatsApp confirmation with{' '}
-              {BUSINESS_INFO.brandName}.
-            </p>
-          </div>
-        ) : cart.length === 0 ? (
+        {cart.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
             <ShoppingBag className="w-14 h-14 text-[#D5A64A]/35 mb-4" />
             <h4 className="font-heading text-xl font-bold text-[#FFF9ED] mb-2">
               Your cart is empty
             </h4>
             <p className="text-xs sm:text-sm text-[#F4E8D0]/65 font-sans mb-6 max-w-xs">
-              Add Kongu Biryani, Banana Leaf Meals, or Filter Coffee to generate your Virundhu Bill.
+              Explore our traditional menu and add dishes to generate your Virundhu Bill.
             </p>
             <button
               onClick={onClose}
@@ -232,26 +99,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               Browse Menu
             </button>
           </div>
-        ) : viewMode === 'bill' ? (
-          <VirundhuBill
-            orderNumber={orderNumber}
-            orderDateStr={orderDateStr}
-            cart={cart}
-            customerName={customerName}
-            customerPhone={customerPhone}
-            deliveryType={deliveryType}
-            onChangeName={setCustomerName}
-            onChangePhone={setCustomerPhone}
-            onChangeDeliveryType={setDeliveryType}
-            onUpdateQuantity={onUpdateQuantity}
-            onRemoveItem={onRemoveItem}
-            onConfirmWhatsApp={handleConfirmWhatsApp}
-            onBackToCart={() => setViewMode('cart')}
-            formError={formError}
-          />
         ) : (
           <>
-            {/* Cart Items List */}
+            {/* Cart Items */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
               {cart.map((cartItem) => (
                 <div
@@ -270,7 +120,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       {cartItem.item.name}
                     </h4>
                     <span className="text-xs text-[#D5A64A] font-sans font-semibold block mb-2">
-                      {formatINR(cartItem.item.price)} each
+                      {currencySymbol}
+                      {cartItem.item.price} each
                     </span>
 
                     <div className="flex items-center gap-2.5">
@@ -306,23 +157,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                   <div className="text-right shrink-0">
                     <span className="font-heading font-bold text-[#D5A64A] text-sm">
-                      {formatINR(cartItem.item.price * cartItem.quantity)}
+                      {currencySymbol}
+                      {(cartItem.item.price * cartItem.quantity).toLocaleString('en-IN')}
                     </span>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Customer Details & Checkout Trigger */}
-            <div className="p-4 sm:p-5 bg-[#10251B]/90 border-t border-[#D5A64A]/30">
-              <form onSubmit={handleOpenBillCheckout} noValidate className="space-y-3">
+            {/* Checkout Summary -> Opens Virundhu Bill */}
+            <div className="p-4 sm:p-5 bg-[#10251B]/95 border-t border-[#D5A64A]/35">
+              <form onSubmit={handleCheckoutSubmit} className="space-y-3">
                 <div className="grid grid-cols-3 gap-2">
                   {(['delivery', 'takeaway', 'dine-in'] as const).map((type) => (
                     <button
                       key={type}
                       type="button"
-                      onClick={() => setDeliveryType(type)}
-                      className={`min-h-[38px] py-1.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                      onClick={() => onDeliveryTypeChange(type)}
+                      className={`min-h-[36px] py-1.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
                         deliveryType === type
                           ? 'bg-[#D5A64A] text-[#071710] shadow'
                           : 'bg-[#071710] text-[#F4E8D0]/85 border border-[#D5A64A]/30'
@@ -336,39 +188,51 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <input
                   type="text"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
+                  onChange={(e) => onCustomerNameChange(e.target.value)}
                   placeholder="Your Full Name"
-                  className="w-full min-h-[42px] bg-[#071710] border border-[#D5A64A]/35 rounded-xl px-3.5 py-2 text-[#FFF9ED] placeholder-[#F4E8D0]/35 focus:outline-none focus:border-[#D5A64A] text-xs"
+                  className="w-full min-h-[40px] bg-[#071710] border border-[#D5A64A]/35 rounded-xl px-3.5 py-2 text-[#FFF9ED] placeholder-[#F4E8D0]/35 focus:outline-none focus:border-[#D5A64A] text-xs"
                 />
 
                 <input
                   type="tel"
                   value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  onChange={(e) => onCustomerPhoneChange(e.target.value)}
                   placeholder="WhatsApp Phone Number"
-                  className="w-full min-h-[42px] bg-[#071710] border border-[#D5A64A]/35 rounded-xl px-3.5 py-2 text-[#FFF9ED] placeholder-[#F4E8D0]/35 focus:outline-none focus:border-[#D5A64A] text-xs"
+                  className="w-full min-h-[40px] bg-[#071710] border border-[#D5A64A]/35 rounded-xl px-3.5 py-2 text-[#FFF9ED] placeholder-[#F4E8D0]/35 focus:outline-none focus:border-[#D5A64A] text-xs"
                 />
 
                 <div className="space-y-1 pt-2 border-t border-[#071710] text-xs font-sans text-[#F4E8D0]/85">
                   <div className="flex justify-between">
                     <span>Subtotal</span>
-                    <span>{formatINR(subtotal, true)}</span>
+                    <span>
+                      {currencySymbol}
+                      {subtotal.toLocaleString('en-IN')}
+                    </span>
                   </div>
                   {gstAmount > 0 && (
                     <div className="flex justify-between">
-                      <span>GST ({billing.gstRatePercent}%)</span>
-                      <span>{formatINR(gstAmount, true)}</span>
+                      <span>GST ({gstRatePercent}%)</span>
+                      <span>
+                        {currencySymbol}
+                        {gstAmount.toLocaleString('en-IN')}
+                      </span>
                     </div>
                   )}
                   {deliveryFee > 0 && (
                     <div className="flex justify-between">
                       <span>Delivery Charge</span>
-                      <span>{formatINR(deliveryFee, true)}</span>
+                      <span>
+                        {currencySymbol}
+                        {deliveryFee.toLocaleString('en-IN')}
+                      </span>
                     </div>
                   )}
                   <div className="flex justify-between text-sm font-bold text-[#D5A64A] pt-1.5 border-t border-[#071710]">
                     <span>Grand Total</span>
-                    <span className="font-heading text-lg">{formatINR(grandTotal, true)}</span>
+                    <span className="font-heading text-lg">
+                      {currencySymbol}
+                      {total.toLocaleString('en-IN')}
+                    </span>
                   </div>
                 </div>
 
@@ -376,8 +240,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   type="submit"
                   className="w-full min-h-[48px] py-3 rounded-full bg-gradient-to-r from-[#D5A64A] to-[#c2933d] text-[#071710] font-bold text-sm shadow-xl flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-95 transition-transform cursor-pointer"
                 >
-                  <ReceiptText className="w-5 h-5" />
-                  <span>Checkout &amp; Open Virundhu Bill</span>
+                  <Receipt className="w-4 h-4" />
+                  <span>Checkout &amp; View Virundhu Bill</span>
                 </button>
               </form>
             </div>

@@ -134,6 +134,32 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Print Stylesheet for AFSAR ALI'S — VIRUNDHU BILL */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #virundhu-bill-sheet,
+  #virundhu-bill-sheet * {
+    visibility: visible !important;
+  }
+  #virundhu-bill-sheet {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    box-shadow: none !important;
+    background: #FAF1DC !important;
+    color: #10251B !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
 /* Clean Print Mode for Virundhu Bill */
 @media print {
   body {
