@@ -1,0 +1,470 @@
+import { BusinessInfo, GalleryImage, MenuItem, Testimonial } from '../types';
+
+/**
+ * Editable Business & Billing Details for Afsar Ali's Traditional Kitchen.
+ * Update phone, address, menu prices, GST rate, or delivery fee in one place.
+ */
+export const BUSINESS_INFO: BusinessInfo = {
+  brandName: "Afsar Ali's Traditional Kitchen",
+  shortName: "Afsar Ali's",
+  subtitle: 'Traditional Kitchen',
+  phone: '7603983557',
+  phoneDisplay: '7603983557',
+  whatsappNumber: '917603983557',
+  location: 'Teynampet, Chennai',
+  fullAddress: 'Teynampet, Chennai - 600018, Tamil Nadu',
+  openingDays: 'Mon – Sun',
+  openingHours: '7:00 AM – 10:00 PM',
+  email: 'orders@afsaralikitchen.in',
+  directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Teynampet+Chennai+Tamil+Nadu',
+  instagramUrl: 'https://instagram.com/',
+  establishedYear: '1984',
+  billing: {
+    gstEnabled: true,
+    gstRatePercent: 5,
+    deliveryCharge: 40,
+    currencySymbol: '₹',
+  },
+};
+
+/**
+ * Format amounts in Indian Rupee (en-IN) currency formatting.
+ */
+export function formatINR(amount: number, showDecimals = false): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: showDecimals ? 2 : Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export const MENU_ITEMS: MenuItem[] = [
+  // === 6 SIGNATURE DELICACIES ===
+  {
+    id: 'sig-1',
+    name: 'Kongu Biryani',
+    tamilName: 'கொங்கு பிரியாணி',
+    category: 'lunch',
+    description:
+      'Aromatic Kongu-style seeraga samba biryani slow-cooked in brass uruli with tender chicken, shallots, and stone-ground spices.',
+    price: 249,
+    image: '/assets/images/kongu-biryani.webp',
+    imageSm: '/assets/images/kongu-biryani-sm.webp',
+    fallbackImage: '/assets/images/banana-leaf-meals.webp',
+    isVeg: false,
+    isSignature: true,
+    spicyLevel: 2,
+    prepTime: '20 mins',
+    calories: '650 kcal',
+    badge: 'House Favourite',
+    ingredients: ['Seeraga Samba Rice', 'Country Chicken', 'Small Onions', 'Pure Cow Ghee', 'Stone-Ground Masala'],
+  },
+  {
+    id: 'sig-2',
+    name: 'Traditional Idli',
+    tamilName: 'மல்லிகைப்பூ இட்லி',
+    category: 'breakfast',
+    description:
+      'Pillowy soft steamed idlis prepared on fresh cotton cloth, served with aromatic drumstick sambar and house-ground coconut & tomato chutneys.',
+    price: 129,
+    image: '/assets/images/traditional-idli.webp',
+    imageSm: '/assets/images/traditional-idli-sm.webp',
+    fallbackImage: '/assets/images/ghee-dosa.webp',
+    isVeg: true,
+    isSignature: true,
+    spicyLevel: 1,
+    prepTime: '10 mins',
+    calories: '280 kcal',
+    badge: 'Morning Classic',
+    ingredients: ['Aged Parboiled Rice', 'Black Urad Dal', 'Fenugreek Seeds', 'Fresh Coconut Chutney', 'Drumstick Sambar'],
+  },
+  {
+    id: 'sig-3',
+    name: 'Kothu Parotta',
+    tamilName: 'கொத்து பரோட்டா',
+    category: 'dinner',
+    description:
+      'Iconic Tamil Nadu street-heritage classic of flaky layered parotta minced on a hot iron tawa with country eggs, rich salna, and curry leaves.',
+    price: 189,
+    image: '/assets/images/kothu-parotta.webp',
+    imageSm: '/assets/images/kothu-parotta-sm.webp',
+    fallbackImage: '/assets/images/kongu-biryani.webp',
+    isVeg: false,
+    isSignature: true,
+    spicyLevel: 3,
+    prepTime: '15 mins',
+    calories: '710 kcal',
+    badge: 'Chef Special',
+    ingredients: ['Flaky Layered Parotta', 'Country Eggs', 'Rich Spiced Salna', 'Crisp Curry Leaves', 'Red Shallots'],
+  },
+  {
+    id: 'sig-4',
+    name: 'Banana Leaf Meals',
+    tamilName: 'வாழையிலை விருந்து',
+    category: 'lunch',
+    description:
+      'Complete South Indian royal feast served on fresh plantain leaf with steaming Ponni rice, sambar, rasam, kootu, poriyal, appalam, and payasam.',
+    price: 179,
+    image: '/assets/images/banana-leaf-meals.webp',
+    imageSm: '/assets/images/banana-leaf-meals-sm.webp',
+    fallbackImage: '/assets/images/feast-spread.webp',
+    isVeg: true,
+    isSignature: true,
+    spicyLevel: 2,
+    prepTime: '12 mins',
+    calories: '840 kcal',
+    badge: 'Heritage Thali',
+    ingredients: ['Ponni Boiled Rice', 'Drumstick Sambar', 'Pepper Rasam', 'Poriyal & Kootu', 'Crisp Appalam', 'Payasam'],
+  },
+  {
+    id: 'sig-5',
+    name: 'Traditional Sweets',
+    tamilName: 'பாரம்பரிய இனிப்புகள்',
+    category: 'sweets',
+    description:
+      'Artisanal heritage sweets crafted with pure A2 cow ghee, roasted gram flour, organic jaggery, and saffron—featuring Mysore Pak and Ghee Ladoo.',
+    price: 149,
+    image: '/assets/images/traditional-sweets.webp',
+    imageSm: '/assets/images/traditional-sweets-sm.webp',
+    fallbackImage: '/assets/images/banana-leaf-meals.webp',
+    isVeg: true,
+    isSignature: true,
+    spicyLevel: 1,
+    prepTime: '5 mins',
+    calories: '440 kcal',
+    badge: 'Pure Ghee',
+    ingredients: ['Roasted Besan', 'Pure Cow Ghee', 'Organic Cane Sugar', 'Cardamom', 'Roasted Cashews'],
+  },
+  {
+    id: 'sig-6',
+    name: 'Filter Coffee',
+    tamilName: 'டிகிரி பில்டர் காபி',
+    category: 'drinks',
+    description:
+      'Signature Chikmagalur peaberry decoction slowly dripped in brass filters and poured yard-high between davara and tumbler with frothy farm milk.',
+    price: 59,
+    image: '/assets/images/filter-coffee.webp',
+    imageSm: '/assets/images/filter-coffee-sm.webp',
+    fallbackImage: '/assets/images/traditional-sweets.webp',
+    isVeg: true,
+    isSignature: true,
+    spicyLevel: 1,
+    prepTime: '5 mins',
+    calories: '110 kcal',
+    badge: 'Brass Davara',
+    ingredients: ['80:20 Peaberry Chicory Blend', 'Fresh Boiled Cow Milk', 'Unrefined Cane Sugar'],
+  },
+
+  // === BREAKFAST ===
+  {
+    id: 'br-1',
+    name: 'Ghee Podi Masala Dosa',
+    tamilName: 'நெய் பொடி மசாலா தோசை',
+    category: 'breakfast',
+    description:
+      'Golden crisp fermented crepe brushed with pure cow ghee and house-pounded idli podi, filled with tempered turmeric potato masala.',
+    price: 149,
+    image: '/assets/images/ghee-dosa.webp',
+    imageSm: '/assets/images/ghee-dosa-sm.webp',
+    fallbackImage: '/assets/images/traditional-idli.webp',
+    isVeg: true,
+    spicyLevel: 2,
+    prepTime: '12 mins',
+    calories: '420 kcal',
+    badge: 'Crisp & Golden',
+    ingredients: ['Fermented Rice Batter', 'Pure Cow Ghee', 'Roasted Lentil Podi', 'Spiced Potato Masala'],
+  },
+  {
+    id: 'br-2',
+    name: 'Ghee Ven Pongal',
+    tamilName: 'நெய் வெண் பொங்கல்',
+    category: 'breakfast',
+    description:
+      'Velvety split moong dal and rice simmered in golden ghee with crushed Tellicherry black pepper, cumin, ginger, and roasted cashews.',
+    price: 129,
+    image: '/assets/images/feast-spread.webp',
+    imageSm: '/assets/images/feast-spread-sm.webp',
+    fallbackImage: '/assets/images/traditional-idli.webp',
+    isVeg: true,
+    spicyLevel: 1,
+    prepTime: '10 mins',
+    calories: '460 kcal',
+    ingredients: ['Raw Ponni Rice', 'Split Moong Dal', 'Tellicherry Pepper', 'Cashew Nuts', 'Ghee'],
+  },
+  {
+    id: 'br-3',
+    name: 'Puttu & Kadala Curry',
+    tamilName: 'புட்டு கடலை கறி',
+    category: 'breakfast',
+    description:
+      'Steamed red rice flour cylinders layered with fresh grated coconut, served warm with spiced black chickpea curry.',
+    price: 119,
+    image: '/assets/images/traditional-idli.webp',
+    imageSm: '/assets/images/traditional-idli-sm.webp',
+    isVeg: true,
+    spicyLevel: 2,
+    prepTime: '12 mins',
+    calories: '390 kcal',
+  },
+
+  // === LUNCH ===
+  {
+    id: 'lu-1',
+    name: 'Teynampet Mutton Biryani',
+    tamilName: 'மட்டன் பிரியாணி',
+    category: 'lunch',
+    description:
+      'Slow-dum cooked seeraga samba rice with succulent bone-in mutton, mint, saffron milk, and aromatic whole spices.',
+    price: 329,
+    image: '/assets/images/kongu-biryani.webp',
+    imageSm: '/assets/images/kongu-biryani-sm.webp',
+    isVeg: false,
+    spicyLevel: 2,
+    prepTime: '22 mins',
+    calories: '720 kcal',
+    badge: 'Sunday Special',
+  },
+  {
+    id: 'lu-2',
+    name: 'Non-Veg Virundhu Meals',
+    tamilName: 'அசைவ விருந்து சாப்பாடு',
+    category: 'lunch',
+    description:
+      'Grand banana leaf non-veg feast featuring Ponni rice, country chicken kulambu, mutton chukka, rasam, curd, and payasam.',
+    price: 299,
+    image: '/assets/images/feast-spread.webp',
+    imageSm: '/assets/images/feast-spread-sm.webp',
+    isVeg: false,
+    spicyLevel: 2,
+    prepTime: '15 mins',
+    calories: '910 kcal',
+  },
+
+  // === DINNER ===
+  {
+    id: 'di-1',
+    name: 'Chettinad Mutton Chukka',
+    tamilName: 'செட்டிநாடு மட்டன் சுக்கா',
+    category: 'dinner',
+    description:
+      'Tender mutton cubes pan-roasted in unrefined gingelly oil with freshly crushed black pepper, shallots, and fennel.',
+    price: 319,
+    image: '/assets/images/kothu-parotta.webp',
+    imageSm: '/assets/images/kothu-parotta-sm.webp',
+    isVeg: false,
+    spicyLevel: 3,
+    prepTime: '20 mins',
+    calories: '580 kcal',
+  },
+  {
+    id: 'di-2',
+    name: 'Nool Parotta & Veg Kurma',
+    tamilName: 'நூல் பரோட்டா குருமா',
+    category: 'dinner',
+    description:
+      'Delicately thread-layered Tamil parottas paired with creamy cashew-coconut vegetable kurma.',
+    price: 159,
+    image: '/assets/images/ghee-dosa.webp',
+    imageSm: '/assets/images/ghee-dosa-sm.webp',
+    isVeg: true,
+    spicyLevel: 1,
+    prepTime: '15 mins',
+    calories: '510 kcal',
+  },
+
+  // === SNACKS ===
+  {
+    id: 'sn-1',
+    name: 'Crispy Medu Vada (2 pcs)',
+    tamilName: 'மெது வடை',
+    category: 'snacks',
+    description:
+      'Crisp golden urad dal rings studded with whole black pepper, ginger, and curry leaves, served with coconut chutney.',
+    price: 89,
+    image: '/assets/images/traditional-idli.webp',
+    imageSm: '/assets/images/traditional-idli-sm.webp',
+    isVeg: true,
+    spicyLevel: 1,
+    prepTime: '8 mins',
+    calories: '260 kcal',
+  },
+  {
+    id: 'sn-2',
+    name: 'Chicken 65 (Teynampet Style)',
+    tamilName: 'சிக்கன் 65',
+    category: 'snacks',
+    description:
+      'Crispy, fiery boneless chicken marinated in ginger-garlic, Kashmiri chilli, curry leaves, and fried to perfection.',
+    price: 219,
+    image: '/assets/images/kothu-parotta.webp',
+    imageSm: '/assets/images/kothu-parotta-sm.webp',
+    isVeg: false,
+    spicyLevel: 3,
+    prepTime: '15 mins',
+    calories: '500 kcal',
+  },
+  {
+    id: 'sn-3',
+    name: 'Onion Pakoda & Masala Sundal',
+    tamilName: 'வெங்காய பக்கோடா & சுண்டல்',
+    category: 'snacks',
+    description:
+      'Evening tea-time crunchy ribbon onion fritters paired with tempered spiced chickpea sundal.',
+    price: 99,
+    image: '/assets/images/feast-spread.webp',
+    imageSm: '/assets/images/feast-spread-sm.webp',
+    isVeg: true,
+    spicyLevel: 2,
+    prepTime: '10 mins',
+    calories: '310 kcal',
+  },
+
+  // === TRADITIONAL SWEETS ===
+  {
+    id: 'sw-1',
+    name: 'Elaneer Payasam',
+    tamilName: 'இளநீர் பாயசம்',
+    category: 'sweets',
+    description:
+      'Chilled royal dessert crafted with tender coconut pulp, fresh coconut milk, saffron, and cardamom.',
+    price: 139,
+    image: '/assets/images/banana-leaf-meals.webp',
+    imageSm: '/assets/images/banana-leaf-meals-sm.webp',
+    isVeg: true,
+    spicyLevel: 1,
+    prepTime: '5 mins',
+    calories: '320 kcal',
+  },
+  {
+    id: 'sw-2',
+    name: 'Srivilliputhur Palkova',
+    tamilName: 'ஸ்ரீவில்லிபுத்தூர் பால்கோவா',
+    category: 'sweets',
+    description:
+      'Rich slow-reduced farm milk fudge simmered over gentle heat with organic sugar until caramelized and creamy.',
+    price: 129,
+    image: '/assets/images/traditional-sweets.webp',
+    imageSm: '/assets/images/traditional-sweets-sm.webp',
+    isVeg: true,
+    spicyLevel: 1,
+    prepTime: '5 mins',
+    calories: '380 kcal',
+  },
+
+  // === BEVERAGES ===
+  {
+    id: 'dr-1',
+    name: 'Madurai Jigarthanda',
+    tamilName: 'மதுரை ஜிகர்தண்டா',
+    category: 'drinks',
+    description:
+      'Beloved chilled elixir layered with almond gum (badam pisin), nannari root syrup, thickened milk, and house ice cream.',
+    price: 119,
+    image: '/assets/images/filter-coffee.webp',
+    imageSm: '/assets/images/filter-coffee-sm.webp',
+    isVeg: true,
+    spicyLevel: 1,
+    prepTime: '5 mins',
+    calories: '360 kcal',
+  },
+  {
+    id: 'dr-2',
+    name: 'Spiced Neer Mor (Buttermilk)',
+    tamilName: 'தாளித்த நீர்மோர்',
+    category: 'drinks',
+    description:
+      'Cooling churned clay-pot buttermilk infused with crushed ginger, green chilli, asafoetida, and fragrant curry leaves.',
+    price: 49,
+    image: '/assets/images/banana-leaf-meals.webp',
+    imageSm: '/assets/images/banana-leaf-meals-sm.webp',
+    isVeg: true,
+    spicyLevel: 1,
+    prepTime: '4 mins',
+    calories: '75 kcal',
+  },
+];
+
+/**
+ * Editable Customer Experience Placeholders.
+ * Replace with verified Google / Zomato customer reviews when deploying.
+ */
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    id: 't-1',
+    name: 'Ravi Kumar',
+    role: 'Teynampet Patron (Placeholder)',
+    comment: 'Authentic taste and beautiful heritage ambience. Feels just like a traditional Sunday feast at home.',
+    rating: 5,
+    date: 'Sample Review',
+  },
+  {
+    id: 't-2',
+    name: 'Meena R',
+    role: 'Regular Guest (Placeholder)',
+    comment: 'The Kongu Biryani and banana leaf meals are exceptional—fresh, aromatic, and full of true Tamil tradition.',
+    rating: 5,
+    date: 'Sample Review',
+  },
+  {
+    id: 't-3',
+    name: 'Arunachalam S',
+    role: 'Chennai Foodie (Placeholder)',
+    comment: 'From the steaming cloth idlis to the brass davara filter coffee, every detail shows genuine care and heritage.',
+    rating: 5,
+    date: 'Sample Review',
+  },
+  {
+    id: 't-4',
+    name: 'Priya Sundaram',
+    role: 'Family Diner (Placeholder)',
+    comment: 'Ordering through WhatsApp for family gatherings in Chennai is effortless and the food always arrives piping hot.',
+    rating: 5,
+    date: 'Sample Review',
+  },
+];
+
+export const GALLERY_IMAGES: GalleryImage[] = [
+  {
+    id: 'g-1',
+    url: '/assets/images/hero-desktop-v2.webp',
+    urlSm: '/assets/images/hero-mobile-v2-sm.webp',
+    caption: 'Royal Banana Leaf Feast with Brass Vessels',
+    category: 'Meals',
+  },
+  {
+    id: 'g-2',
+    url: '/assets/images/filter-coffee.webp',
+    urlSm: '/assets/images/filter-coffee-sm.webp',
+    caption: 'Authentic Brass Davara Filter Coffee',
+    category: 'Drinks',
+  },
+  {
+    id: 'g-3',
+    url: '/assets/images/traditional-sweets.webp',
+    urlSm: '/assets/images/traditional-sweets-sm.webp',
+    caption: 'Pure Ghee Mysore Pak & Heritage Ladoo',
+    category: 'Sweets',
+  },
+  {
+    id: 'g-4',
+    url: '/assets/images/kongu-biryani.webp',
+    urlSm: '/assets/images/kongu-biryani-sm.webp',
+    caption: 'Kongu Biryani in Hammered Brass Uruli',
+    category: 'Specialities',
+  },
+  {
+    id: 'g-5',
+    url: '/assets/images/ghee-dosa.webp',
+    urlSm: '/assets/images/ghee-dosa-sm.webp',
+    caption: 'Crisp Ghee Podi Masala Dosa on Plantain Leaf',
+    category: 'Breakfast',
+  },
+  {
+    id: 'g-6',
+    url: '/assets/images/feast-spread.webp',
+    urlSm: '/assets/images/feast-spread-sm.webp',
+    caption: 'Grand Tamil Virundhu Spread',
+    category: 'Kitchen',
+  },
+];
